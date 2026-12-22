@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+
+      - name: Check gofmt
+        run: test -z "$(gofmt -l .)"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build amd64
+        run: GOARCH=amd64 go build ./...
+
+      - name: Build arm64
+        run: GOARCH=arm64 go build ./...
+
+      - name: Build 386
+        run: GOARCH=386 go build ./...
+
+      - name: Compile 386 linux tests
+        run: GOOS=linux GOARCH=386 go test -c -o /dev/null ./...
+
+      - name: Test with race detector
+        run: go test -count=1 -race ./...
