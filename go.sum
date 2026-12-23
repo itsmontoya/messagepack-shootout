@@ -2,8 +2,8 @@ github.com/davecgh/go-spew v1.1.0 h1:ZDRjVQ15GmhC3fiQ8ni8+OwkZQO4DARzQgrnXU1Liz8
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
 github.com/google/go-cmp v0.7.0/go.mod h1:pXiqmnSA92OHEEa9HXL2W4E7lf9JzCmGVUdgjX3N/iU=
-github.com/itsmontoya/messagepack v0.4.0 h1:u8ADiWqeOKhU75lA++0+lSIIiT+baGI4jskQlqkozo0=
-github.com/itsmontoya/messagepack v0.4.0/go.mod h1:by+IpXRM9X38tVbjbuGgj4sYAd5aPrG2kgpA8KXw6Mk=
+github.com/itsmontoya/messagepack v0.5.0 h1:ErwKKbbSS7pETjqP2DBKDe5YgB4JEPax9NUZnrJ0jVg=
+github.com/itsmontoya/messagepack v0.5.0/go.mod h1:by+IpXRM9X38tVbjbuGgj4sYAd5aPrG2kgpA8KXw6Mk=
 github.com/philhofer/fwd v1.2.0 h1:e6DnBTl7vGY+Gz322/ASL4Gyp1FspeMvx1RNDoToZuM=
 github.com/philhofer/fwd v1.2.0/go.mod h1:RqIHx9QI14HlwKwm98g9Re5prTQ6LdeRQn+gXJFxsJM=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
