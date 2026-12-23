@@ -1,6 +1,6 @@
 # messagepack-shootout
 
-A fair, apples-to-apples Go MessagePack benchmark shootout comparing [`github.com/itsmontoya/messagepack`](https://github.com/itsmontoya/messagepack) `v0.3.0` against the major Go MessagePack libraries.
+A fair, apples-to-apples Go MessagePack benchmark shootout comparing [`github.com/itsmontoya/messagepack`](https://github.com/itsmontoya/messagepack) `v0.5.0` against the major Go MessagePack libraries.
 
 ## Environment & Library Versions
 
