@@ -1,6 +1,6 @@
 # messagepack-shootout
 
-A fair, apples-to-apples Go MessagePack benchmark shootout comparing [`github.com/itsmontoya/messagepack`](https://github.com/itsmontoya/messagepack) `v0.5.0` against the major Go MessagePack libraries.
+A fair, apples-to-apples Go MessagePack benchmark shootout comparing [`github.com/itsmontoya/messagepack`](https://github.com/itsmontoya/messagepack) `v0.7.1` against the major Go MessagePack libraries.
 
 ## Environment & Library Versions
 
@@ -10,7 +10,7 @@ A fair, apples-to-apples Go MessagePack benchmark shootout comparing [`github.co
 
 | Library | Version | Approach | `unsafe` | External Deps | Streaming (`io.Reader`/`io.Writer`) |
 | --- | --- | --- | --- | --- | --- |
-| `github.com/itsmontoya/messagepack` | `v0.5.0` | Zero-`unsafe` stdlib reflection + optional typed `Encodee`/`Decodee` hooks | No | None (stdlib only) | Yes (`Encoder`/`Decoder`, `Writer`/`Reader`, no read-ahead) |
+| `github.com/itsmontoya/messagepack` | `v0.7.1` | Zero-`unsafe` stdlib reflection + optional typed `Encodee`/`Decodee` hooks | No | None (stdlib only) | Yes (`Encoder`/`Decoder`, `Writer`/`Reader`, no read-ahead) |
 | `github.com/vmihailenco/msgpack/v5` | `v5.4.1` | Cached reflection | No | `tagparser/v2` | Yes (`Encoder`/`Decoder`) |
 | `github.com/shamaton/msgpack/v2` | `v2.4.6` | Cached reflection | Yes | None (runtime) | Yes (`MarshalWrite`/`UnmarshalRead`) |
 | `github.com/ugorji/go/codec` | `v1.3.2` | Cached reflection (`MsgpackHandle`) | Optional/limited | None (runtime) | Yes (`Encoder`/`Decoder`) |
@@ -29,11 +29,11 @@ A fair, apples-to-apples Go MessagePack benchmark shootout comparing [`github.co
 
 All numbers below are **medians across 5 runs** (`-count=5`). Lower is better for `ns/op`, `B/op`, and `allocs/op`; higher is better for `MB/s`.
 
-### Highlights (`v0.5.0`)
+### Highlights (`v0.7.1`)
 
-- **Leads all slice & map workloads + streaming encode:** Pure-stdlib, zero-`unsafe` `itsmontoya/messagepack` `v0.5.0` posts the fastest 5-run median across all 8 slice and map encode/decode benchmarks (`[]int64`, `[]string`, `map[string]int64`, `map[string]any`) and leads `StreamDomainStruct` Encode (`itsmontoya_Typed` at `93.09 ns/op`, `itsmontoya_Reflect` at `102.40 ns/op` vs. `tinylib_Msgp` at `108.30 ns/op`).
-- **1-alloc string-slab decoding:** Batched string-slab allocation reduces `[]string` Decode to `1408 B/op` / `1 alloc/op` (`455.40 ns/op`) and `map[string]int64` Decode to `288 B/op` / `1 alloc/op` (`582.10 ns/op`), versus `64` and `32` allocs/op respectively for `vmihailenco`, `ugorji`, and `tinylib_Msgp`.
-- **Fewer struct & mixed-map decode allocations:** `DomainStruct` Decode (`itsmontoya_Reflect`) runs in `192.50 ns/op` with `80 B/op` / `3 allocs/op` (outperforming `itsmontoya_Typed` at `203.90 ns/op` / `7 allocs/op`), and `map[string]any` Decode runs in `425.20 ns/op` with `232 B/op` / `10 allocs/op`.
+- **Leads all slice & map workloads + streaming encode:** Pure-stdlib, zero-`unsafe` `itsmontoya/messagepack` `v0.7.1` posts the fastest 5-run median across all 8 slice and map encode/decode benchmarks (`[]int64`, `[]string`, `map[string]int64`, `map[string]any`) and leads `StreamDomainStruct` Encode (`itsmontoya_Typed` at `92.30 ns/op`, `itsmontoya_Reflect` at `102.60 ns/op` vs. `tinylib_Msgp` at `108.10 ns/op`).
+- **`itsmontoya_Reflect` outperforms `itsmontoya_Typed` on all three struct decode workloads:** `SmallStruct` Decode runs in `85.28 ns/op` (`40 B/op` / `2 allocs/op` vs. `94.22 ns/op` for `itsmontoya_Typed`), `DomainStruct` Decode runs in `191.60 ns/op` (`80 B/op` / `3 allocs/op` vs. `206.80 ns/op` / `7 allocs/op`), and `StreamDomainStruct` Decode drops from `7` to `3 allocs/op` at `284.80 ns/op` (`80 B/op` / `3 allocs/op` vs. `323.50 ns/op` / `7 allocs/op`).
+- **1-alloc string-slab decoding:** Batched string-slab allocation keeps `[]string` Decode at `1408 B/op` / `1 alloc/op` (`456.80 ns/op`) and `map[string]int64` Decode at `288 B/op` / `1 alloc/op` (`584.30 ns/op`), versus `64` and `32` allocs/op respectively for `vmihailenco`, `ugorji`, and `tinylib_Msgp`, while `map[string]any` Decode runs in `427.40 ns/op` with `232 B/op` / `10 allocs/op`.
 
 ### Structs
 
@@ -41,45 +41,45 @@ All numbers below are **medians across 5 runs** (`-count=5`). Lower is better fo
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya_Reflect` | 51.16 | 1739.63 | 0 | 0 |
-| `itsmontoya_Typed` | 45.98 | 1935.72 | 0 | 0 |
-| `vmihailenco` | 134.20 | 663.26 | 0 | 0 |
-| `shamaton` | 141.40 | 629.51 | 144 | 2 |
-| `ugorji` | 92.19 | 965.42 | 0 | 0 |
-| `tinylib_Msgp` | 31.36 | 2838.20 | 0 | 0 |
+| `itsmontoya_Reflect` | 52.03 | 1710.60 | 0 | 0 |
+| `itsmontoya_Typed` | 46.60 | 1909.77 | 0 | 0 |
+| `vmihailenco` | 138.00 | 645.06 | 0 | 0 |
+| `shamaton` | 141.60 | 628.33 | 144 | 2 |
+| `ugorji` | 91.74 | 970.12 | 0 | 0 |
+| `tinylib_Msgp` | 31.45 | 2830.01 | 0 | 0 |
 
 #### `SmallStruct` Decode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya_Reflect` | 99.44 | 895.03 | 40 | 2 |
-| `itsmontoya_Typed` | 93.66 | 950.22 | 40 | 2 |
-| `vmihailenco` | 263.20 | 338.10 | 40 | 2 |
-| `shamaton` | 127.10 | 700.01 | 72 | 3 |
-| `ugorji` | 173.20 | 513.78 | 40 | 2 |
-| `tinylib_Msgp` | 46.81 | 1901.27 | 40 | 2 |
+| `itsmontoya_Reflect` | 85.28 | 1043.61 | 40 | 2 |
+| `itsmontoya_Typed` | 94.22 | 944.56 | 40 | 2 |
+| `vmihailenco` | 262.80 | 338.71 | 40 | 2 |
+| `shamaton` | 128.80 | 690.97 | 72 | 3 |
+| `ugorji` | 177.40 | 501.60 | 40 | 2 |
+| `tinylib_Msgp` | 45.81 | 1942.68 | 40 | 2 |
 
 #### `DomainStruct` Encode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya_Reflect` | 98.05 | 1743.97 | 0 | 0 |
-| `itsmontoya_Typed` | 91.09 | 1877.21 | 0 | 0 |
-| `vmihailenco` | 280.60 | 609.46 | 24 | 1 |
-| `shamaton` | 294.10 | 581.46 | 272 | 4 |
-| `ugorji` | 168.90 | 1012.46 | 0 | 0 |
-| `tinylib_Msgp` | 66.65 | 2565.45 | 0 | 0 |
+| `itsmontoya_Reflect` | 98.85 | 1729.84 | 0 | 0 |
+| `itsmontoya_Typed` | 91.05 | 1878.13 | 0 | 0 |
+| `vmihailenco` | 293.90 | 581.89 | 24 | 1 |
+| `shamaton` | 290.10 | 589.55 | 272 | 4 |
+| `ugorji` | 169.30 | 1010.24 | 0 | 0 |
+| `tinylib_Msgp` | 66.12 | 2586.03 | 0 | 0 |
 
 #### `DomainStruct` Decode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya_Reflect` | 192.50 | 888.15 | 80 | 3 |
-| `itsmontoya_Typed` | 203.90 | 838.47 | 80 | 7 |
-| `vmihailenco` | 514.50 | 332.38 | 80 | 7 |
-| `shamaton` | 296.80 | 576.07 | 216 | 10 |
-| `ugorji` | 354.30 | 482.62 | 80 | 7 |
-| `tinylib_Msgp` | 117.70 | 1452.63 | 80 | 7 |
+| `itsmontoya_Reflect` | 191.60 | 892.26 | 80 | 3 |
+| `itsmontoya_Typed` | 206.80 | 826.71 | 80 | 7 |
+| `vmihailenco` | 517.70 | 330.32 | 80 | 7 |
+| `shamaton` | 295.00 | 579.60 | 216 | 10 |
+| `ugorji` | 359.60 | 475.59 | 80 | 7 |
+| `tinylib_Msgp` | 118.80 | 1438.83 | 80 | 7 |
 
 ### Streaming
 
@@ -87,23 +87,23 @@ All numbers below are **medians across 5 runs** (`-count=5`). Lower is better fo
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya_Reflect` | 102.40 | 1669.19 | 0 | 0 |
-| `itsmontoya_Typed` | 93.09 | 1837.00 | 0 | 0 |
-| `vmihailenco` | 815.10 | 209.79 | 46 | 23 |
-| `shamaton_v2` | 282.50 | 605.40 | 72 | 2 |
-| `ugorji` | 254.90 | 670.92 | 0 | 0 |
-| `tinylib_Msgp` | 108.30 | 1578.42 | 0 | 0 |
+| `itsmontoya_Reflect` | 102.60 | 1667.10 | 0 | 0 |
+| `itsmontoya_Typed` | 92.30 | 1852.63 | 0 | 0 |
+| `vmihailenco` | 841.80 | 203.14 | 46 | 23 |
+| `shamaton_v2` | 280.50 | 609.56 | 72 | 2 |
+| `ugorji` | 250.50 | 682.74 | 0 | 0 |
+| `tinylib_Msgp` | 108.10 | 1581.85 | 0 | 0 |
 
 #### `StreamDomainStruct` Decode (opaque `io.Reader`)
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya_Reflect` | 371.30 | 460.59 | 80 | 7 |
-| `itsmontoya_Typed` | 319.90 | 534.49 | 80 | 7 |
-| `vmihailenco` | 546.60 | 312.85 | 80 | 7 |
-| `shamaton_v2` | 687.30 | 248.82 | 328 | 26 |
-| `ugorji` | 628.10 | 272.26 | 636 | 7 |
-| `tinylib_Msgp` | 212.90 | 803.16 | 80 | 7 |
+| `itsmontoya_Reflect` | 284.80 | 600.38 | 80 | 3 |
+| `itsmontoya_Typed` | 323.50 | 528.59 | 80 | 7 |
+| `vmihailenco` | 550.10 | 310.85 | 80 | 7 |
+| `shamaton_v2` | 697.50 | 245.16 | 328 | 26 |
+| `ugorji` | 634.70 | 269.40 | 633 | 7 |
+| `tinylib_Msgp` | 211.60 | 807.99 | 80 | 7 |
 
 ### Slices
 
@@ -111,41 +111,41 @@ All numbers below are **medians across 5 runs** (`-count=5`). Lower is better fo
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 197.70 | 2918.52 | 24 | 1 |
-| `vmihailenco` | 1944.00 | 296.78 | 24 | 1 |
-| `shamaton` | 637.20 | 905.51 | 712 | 3 |
-| `ugorji` | 611.50 | 943.59 | 24 | 1 |
-| `tinylib_Msgp` | 276.10 | 2089.75 | 0 | 0 |
+| `itsmontoya` | 202.40 | 2850.76 | 24 | 1 |
+| `vmihailenco` | 1922.00 | 300.20 | 24 | 1 |
+| `shamaton` | 651.40 | 885.81 | 712 | 3 |
+| `ugorji` | 617.80 | 933.95 | 24 | 1 |
+| `tinylib_Msgp` | 274.00 | 2106.00 | 0 | 0 |
 
 #### `[]int64` (128 items) Decode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 231.30 | 2494.24 | 0 | 0 |
-| `vmihailenco` | 3249.00 | 177.59 | 24 | 1 |
-| `shamaton` | 549.60 | 1049.82 | 1080 | 3 |
-| `ugorji` | 487.40 | 1183.84 | 0 | 0 |
-| `tinylib_Msgp` | 257.30 | 2242.93 | 0 | 0 |
+| `itsmontoya` | 235.40 | 2450.93 | 0 | 0 |
+| `vmihailenco` | 2853.00 | 202.22 | 24 | 1 |
+| `shamaton` | 556.30 | 1037.19 | 1080 | 3 |
+| `ugorji` | 488.00 | 1182.47 | 0 | 0 |
+| `tinylib_Msgp` | 257.40 | 2241.34 | 0 | 0 |
 
 #### `[]string` (64 items) Encode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 153.10 | 9631.75 | 24 | 1 |
-| `vmihailenco` | 380.60 | 3875.00 | 24 | 1 |
-| `shamaton` | 318.00 | 4638.87 | 1608 | 3 |
-| `ugorji` | 374.90 | 3934.22 | 24 | 1 |
-| `tinylib_Msgp` | 174.20 | 8466.76 | 0 | 0 |
+| `itsmontoya` | 153.20 | 9627.52 | 24 | 1 |
+| `vmihailenco` | 399.80 | 3689.72 | 24 | 1 |
+| `shamaton` | 316.10 | 4665.72 | 1608 | 3 |
+| `ugorji` | 380.00 | 3881.66 | 24 | 1 |
+| `tinylib_Msgp` | 176.00 | 8381.22 | 0 | 0 |
 
 #### `[]string` (64 items) Decode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 455.40 | 3238.82 | 1408 | 1 |
-| `vmihailenco` | 1118.00 | 1319.17 | 1536 | 64 |
-| `shamaton` | 809.60 | 1821.93 | 2744 | 67 |
-| `ugorji` | 927.40 | 1590.50 | 1536 | 64 |
-| `tinylib_Msgp` | 576.50 | 2558.53 | 1536 | 64 |
+| `itsmontoya` | 456.80 | 3228.68 | 1408 | 1 |
+| `vmihailenco` | 1121.00 | 1315.28 | 1536 | 64 |
+| `shamaton` | 815.60 | 1808.51 | 2744 | 67 |
+| `ugorji` | 907.90 | 1624.56 | 1536 | 64 |
+| `tinylib_Msgp` | 578.60 | 2549.28 | 1536 | 64 |
 
 ### Maps
 
@@ -153,41 +153,41 @@ All numbers below are **medians across 5 runs** (`-count=5`). Lower is better fo
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 330.90 | 1447.35 | 0 | 0 |
-| `vmihailenco` | 1926.00 | 248.68 | 768 | 64 |
-| `shamaton` | 662.00 | 723.54 | 528 | 2 |
-| `ugorji` | 644.50 | 743.20 | 96 | 1 |
-| `tinylib_Msgp` | 360.40 | 1329.04 | 0 | 0 |
+| `itsmontoya` | 327.40 | 1463.13 | 0 | 0 |
+| `vmihailenco` | 1962.00 | 244.16 | 768 | 64 |
+| `shamaton` | 649.60 | 737.43 | 528 | 2 |
+| `ugorji` | 661.20 | 724.48 | 96 | 1 |
+| `tinylib_Msgp` | 336.10 | 1425.27 | 0 | 0 |
 
 #### `map[string]int64` (32 entries) Decode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 582.10 | 822.90 | 288 | 1 |
-| `vmihailenco` | 3262.00 | 146.83 | 1280 | 96 |
-| `shamaton` | 927.70 | 516.32 | 2424 | 37 |
-| `ugorji` | 1378.00 | 347.59 | 512 | 32 |
-| `tinylib_Msgp` | 712.40 | 672.36 | 512 | 32 |
+| `itsmontoya` | 584.30 | 819.76 | 288 | 1 |
+| `vmihailenco` | 3210.00 | 149.20 | 1280 | 96 |
+| `shamaton` | 935.70 | 511.89 | 2424 | 37 |
+| `ugorji` | 1373.00 | 348.78 | 512 | 32 |
+| `tinylib_Msgp` | 703.60 | 680.76 | 512 | 32 |
 
 #### `map[string]any` (16 mixed entries) Encode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 198.50 | 931.83 | 0 | 0 |
-| `vmihailenco` | 354.50 | 521.88 | 0 | 0 |
-| `shamaton` | 1372.00 | 134.81 | 2192 | 40 |
-| `ugorji` | 278.40 | 664.60 | 0 | 0 |
-| `tinylib_Msgp` | 213.10 | 868.13 | 0 | 0 |
+| `itsmontoya` | 199.80 | 925.81 | 0 | 0 |
+| `vmihailenco` | 350.60 | 527.62 | 0 | 0 |
+| `shamaton` | 1375.00 | 134.51 | 2192 | 40 |
+| `ugorji` | 261.10 | 708.64 | 0 | 0 |
+| `tinylib_Msgp` | 216.10 | 855.94 | 0 | 0 |
 
 #### `map[string]any` (16 mixed entries) Decode
 
 | Implementation | ns/op | MB/s | B/op | allocs/op |
 | --- | ---: | ---: | ---: | ---: |
-| `itsmontoya` | 425.20 | 435.07 | 232 | 10 |
-| `vmihailenco` | 820.10 | 225.58 | 1480 | 33 |
-| `shamaton` | 1545.00 | 119.74 | 784 | 62 |
-| `ugorji` | 1663.00 | 111.22 | 328 | 36 |
-| `tinylib_Msgp` | 503.80 | 367.22 | 272 | 29 |
+| `itsmontoya` | 427.40 | 432.86 | 232 | 10 |
+| `vmihailenco` | 819.70 | 225.70 | 1496 | 33 |
+| `shamaton` | 1541.00 | 120.04 | 800 | 62 |
+| `ugorji` | 1601.00 | 115.52 | 336 | 36 |
+| `tinylib_Msgp` | 512.60 | 360.88 | 272 | 29 |
 
 ## Reproduction
 
