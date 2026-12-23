@@ -3,7 +3,7 @@ module github.com/itsmontoya/messagepack-shootout
 go 1.27.3
 
 require (
-	github.com/itsmontoya/messagepack v0.4.0
+	github.com/itsmontoya/messagepack v0.5.0
 	github.com/shamaton/msgpack/v2 v2.4.6
 	github.com/tinylib/msgp v1.6.5
 	github.com/ugorji/go/codec v1.3.2
